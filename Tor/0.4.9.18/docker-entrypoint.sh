@@ -30,7 +30,12 @@ if [ -f "${TOR_PASSWORD_FILE}" ]; then
 fi
 
 if ! [ -z "${TOR_PASSWORD}" ]; then
-    TOR_PASSWORD_HASH="$(gosu tor tor --hash-password "$TOR_PASSWORD")"
+    # This run gets no config file, so tor always uses its built-in default data
+    # directory regardless of $TOR_DATA, and when that directory is not mode 0700
+    # it prints "[warn] Fixing permissions on directory ..." on stdout, before the
+    # hash. Capturing stdout whole puts that line into the torrc below, and tor then
+    # rejects its own config: "Unknown option '16:...'". Keep only the hash line.
+    TOR_PASSWORD_HASH="$(gosu tor tor --hash-password "$TOR_PASSWORD" | tail -n 1)"
     echo "HashedControlPassword $TOR_PASSWORD_HASH" >> "$TOR_CONFIG"
     echo "'HashedControlPassword $TOR_PASSWORD_HASH' added to tor config"
 fi
