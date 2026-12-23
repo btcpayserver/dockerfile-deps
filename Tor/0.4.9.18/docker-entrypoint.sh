@@ -34,8 +34,11 @@ if ! [ -z "${TOR_PASSWORD}" ]; then
     # directory regardless of $TOR_DATA, and when that directory is not mode 0700
     # it prints "[warn] Fixing permissions on directory ..." on stdout, before the
     # hash. Capturing stdout whole puts that line into the torrc below, and tor then
-    # rejects its own config: "Unknown option '16:...'". Keep only the hash line.
-    TOR_PASSWORD_HASH="$(gosu tor tor --hash-password "$TOR_PASSWORD" | tail -n 1)"
+    # rejects its own config: "Unknown option '16:...'". The hash is kept in an
+    # assignment of its own so that a failing hash command still stops the script:
+    # with a pipeline, only the last command's status is checked.
+    TOR_PASSWORD_OUTPUT="$(gosu tor tor --hash-password "$TOR_PASSWORD")"
+    TOR_PASSWORD_HASH="$(printf '%s\n' "$TOR_PASSWORD_OUTPUT" | tail -n 1)"
     echo "HashedControlPassword $TOR_PASSWORD_HASH" >> "$TOR_CONFIG"
     echo "'HashedControlPassword $TOR_PASSWORD_HASH' added to tor config"
 fi
