@@ -30,7 +30,8 @@ if [ -f "${TOR_PASSWORD_FILE}" ]; then
 fi
 
 if ! [ -z "${TOR_PASSWORD}" ]; then
-    TOR_PASSWORD_HASH="$(gosu tor tor --hash-password "$TOR_PASSWORD")"
+    # Tor writes startup warnings to stdout alongside the hash unless run with --quiet.
+    TOR_PASSWORD_HASH="$(gosu tor tor --quiet --hash-password "$TOR_PASSWORD")"
     echo "HashedControlPassword $TOR_PASSWORD_HASH" >> "$TOR_CONFIG"
     echo "'HashedControlPassword $TOR_PASSWORD_HASH' added to tor config"
 fi
